@@ -13,6 +13,7 @@ dist
 dist-ssr
 *.local
 *.tsbuildinfo
+supabase/.temp/
 
 # Environment files
 .env
