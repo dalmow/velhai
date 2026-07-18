@@ -36,11 +36,36 @@
 
 **Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
+**Behavior Baseline**: [visual, functional, accessibility, realtime, timing, and persistence behavior
+that MUST remain unchanged]
+
+**API/Integration Contract Impact**: [None, or explicit old/new contract and migration strategy]
+
+**Visual Impact**: [None for structural refactoring, or link to separately approved visual scope]
+
+**Dependency Changes**: [None, or technical justification and alternatives considered]
+
+**Verification Commands**: `pnpm lint`, `pnpm exec tsc -b`, `pnpm build`, and [test command]
+
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] Existing visual, functional, accessibility, realtime, timing, route, translation, theme, and
+      persistence behavior is documented and preserved unless explicitly changed by the spec.
+- [ ] API and integration contracts are unchanged, or the spec explicitly documents old/new
+      contracts, compatibility impact, and migration.
+- [ ] Every proposed component has one clear, limited responsibility and a narrow prop surface.
+- [ ] Hooks or services are introduced only for stable reusable logic or effect/integration
+      lifecycles, with concrete consumers identified.
+- [ ] No speculative abstraction or excessively configurable generic component is introduced.
+- [ ] Presentation/domain separation improves readability or testability without obscuring simple
+      interactions.
+- [ ] Every new dependency has a documented technical justification and rejected alternatives.
+- [ ] Work is divided into behavior-preserving, independently reviewable steps with checkpoints.
+- [ ] No unrelated visual, content, DOM, CSS, accessibility, or convention changes are included.
+- [ ] Tests characterize altered behavior, and lint, standalone type-check, build, tests, and
+      relevant manual browser validation are planned.
 
 ## Project Structure
 

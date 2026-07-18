@@ -8,6 +8,35 @@
 
 **Input**: User description: "$ARGUMENTS"
 
+## Refactoring Baseline *(mandatory for refactoring)*
+
+<!--
+  Use docs/codebase-research.md as the starting inventory. Describe facts, not desired architecture.
+  Any intentional product, visual, accessibility, API, route, storage, or integration change MUST be
+  called out explicitly; otherwise the current behavior and contract are requirements to preserve.
+-->
+
+### Behavior to Preserve
+
+- **Visual behavior**: [layout, themes, responsive behavior, motion, loading/error states]
+- **Functional behavior**: [affected local and online player journeys]
+- **Accessibility behavior**: [keyboard, focus, labels, live regions, reduced motion]
+- **Timing and realtime behavior**: [timers, subscriptions, presence, cleanup, pending states]
+
+### Contracts and Compatibility
+
+- **API/integration contracts**: [None changed, or explicit old/new contract and migration]
+- **Routes and links**: [affected URLs and direct-load behavior]
+- **Persisted values**: [localStorage keys, environment variables, database/room shape]
+- **Existing conventions**: [conventions that remain in force or explicit replacement requested]
+
+### Refactoring Boundaries
+
+- **Responsibilities being separated**: [current responsibility → target focused boundary]
+- **Concrete reuse need**: [existing consumers/duplication, or N/A]
+- **Out of scope**: [unrelated visual, product, API, dependency, and architecture changes]
+- **Incremental checkpoints**: [independently reviewable and verifiable steps]
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
@@ -97,6 +126,18 @@
 
 - **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
 - **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+
+### Refactoring Requirements *(include for structural work)*
+
+- **RR-001**: Refactoring MUST preserve the behavior baseline above.
+- **RR-002**: Components MUST have clear, limited responsibilities and narrow prop surfaces.
+- **RR-003**: Reusable logic MUST move to hooks or services only when a concrete need and improved
+  readability or testability are documented.
+- **RR-004**: The implementation MUST NOT introduce speculative abstractions, excessively generic
+  components, unjustified dependencies, or unrelated visual changes.
+- **RR-005**: API and integration contracts MUST remain unchanged unless this specification
+  explicitly defines and approves the change.
+- **RR-006**: The work MUST be deliverable and verifiable in incremental steps.
 
 ### Key Entities *(include if feature involves data)*
 

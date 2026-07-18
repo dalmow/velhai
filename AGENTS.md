@@ -14,9 +14,11 @@ Use pnpm (the repository includes `pnpm-lock.yaml`) with Node.js 22 or later.
 - `pnpm dev` starts the Vite development server with hot reload.
 - `pnpm build` type-checks with TypeScript and creates a production build in `dist/`.
 - `pnpm lint` runs Oxlint across the project.
+- `pnpm exec tsc -b` runs the standalone TypeScript type-check.
 - `pnpm preview` serves the generated production build locally.
 
-Run `pnpm lint` and `pnpm build` before submitting changes.
+Run `pnpm lint`, `pnpm exec tsc -b`, the configured test command, and `pnpm build` before
+submitting code changes.
 
 ## Coding Style & Naming Conventions
 
@@ -24,7 +26,21 @@ Follow the existing TypeScript and React style: two-space indentation, single qu
 
 ## Testing Guidelines
 
-No automated test framework is currently configured. For behavior changes, manually verify moves, wins, draws, score resets, theme persistence, language switching, and keyboard access. If adding tests, place them beside the code they cover using `*.test.tsx` or `*.test.ts`, add the test command to `package.json`, and document any new setup here.
+No automated test framework is currently configured. Before the next code-changing implementation,
+the governing spec and plan must select and justify the smallest suitable test setup, add a test
+command to `package.json`, and include characterization coverage for altered behavior. Place tests
+beside the code they cover using `*.test.tsx` or `*.test.ts`. All altered code must pass the
+configured tests. Also manually verify relevant moves, wins, draws, score resets, multiplayer flows,
+theme persistence, language switching, responsive behavior, and keyboard access.
+
+## Refactoring Guidelines
+
+Use `docs/codebase-research.md` as the current architecture and regression baseline. Refactor in
+small, reviewable checkpoints that preserve visual, functional, accessibility, API, route,
+persistence, realtime, and timing behavior unless a specification explicitly changes it. Keep
+component responsibilities limited, extract hooks or services only for concrete reusable logic or
+stable side-effect boundaries, avoid excessively configurable generic components, and do not add
+dependencies or replace existing conventions without documented technical justification.
 
 ## Commit & Pull Request Guidelines
 
