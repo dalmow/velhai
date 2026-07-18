@@ -1,25 +1,30 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { QRCodeSVG } from 'qrcode.react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import './App.css'
+import HeaderControls from './components/shared/HeaderControls'
+import Intro from './components/shared/Intro'
+import GameActions from './features/game/components/GameActions'
+import GameBoard from './features/game/components/GameBoard'
+import Scoreboard from './features/game/components/Scoreboard'
+import TurnStatus from './features/game/components/TurnStatus'
+import ModeChoice from './features/room/components/ModeChoice'
+import RoomForm from './features/room/components/RoomForm'
+import WaitingRoom from './features/room/components/WaitingRoom'
+import { useRoomSubscription } from './features/room/hooks/useRoomSubscription'
+import { useTurnCountdown } from './features/room/hooks/useTurnCountdown'
 import { getWinningLine, nextPlayer, type Player, type Square } from './lib/game'
 import {
   closeOnlineRoom,
   confirmOnlineRound,
   createOnlineRoom,
-  expireOnlineTurn,
   getOnlineUserId,
   isOnlineConfigured,
   joinOnlineRoom,
   playOnlineSquare,
   roomInviteUrl,
-  subscribeToRoom,
   type OnlineRoom,
 } from './lib/online-game'
 import { errorMessage, logError, logInfo } from './lib/logger'
-
-type Theme = 'light' | 'dark'
-type Language = 'en' | 'es' | 'pt-BR'
-type Screen = 'choose' | 'local' | 'create' | 'join' | 'online'
+import type { Language, Screen, Theme, Translations } from './types/app'
 
 const translations = {
   en: {
@@ -169,7 +174,7 @@ const translations = {
     light: 'claro',
     language: 'Idioma',
   },
-} as const
+} as const satisfies Translations
 
 const confettiColors = ['#7651e8', '#1fa970', '#f19a3e', '#e05a7d', '#4b8df8']
 const confettiPieces = Array.from({ length: 36 }, (_, index) => ({
@@ -198,9 +203,7 @@ function App() {
   const [roomPending, setRoomPending] = useState(false)
   const [pendingMoveIndex, setPendingMoveIndex] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
-  const [secondsLeft, setSecondsLeft] = useState(15)
   const [showConfetti, setShowConfetti] = useState(false)
-  const expiredTurn = useRef('')
   const [language, setLanguage] = useState<Language>(() => {
     const savedLanguage = window.localStorage.getItem('tic-tac-toe-language')
     return savedLanguage === 'en' || savedLanguage === 'es' || savedLanguage === 'pt-BR' ? savedLanguage : 'pt-BR'
@@ -225,6 +228,19 @@ function App() {
   const onlineRoomId = onlineRoom?.id
   const onlineRoomStatus = onlineRoom?.status
   const onlineTurnStartedAt = onlineRoom?.turn_started_at
+
+  useRoomSubscription({
+    roomId: onlineRoomId,
+    userId: onlineUserId,
+    onRoomChange: setOnlineRoom,
+    onOpponentLeave: () => { void closeOnlineRoom(onlineRoomId!).catch(() => undefined) },
+  })
+  const secondsLeft = useTurnCountdown({
+    roomId: onlineRoomId,
+    roomStatus: onlineRoomStatus,
+    turnStartedAt: onlineTurnStartedAt,
+    onRoomChange: setOnlineRoom,
+  })
 
   function format(message: string, values: Record<string, string | number>) {
     return Object.entries(values).reduce(
@@ -255,33 +271,6 @@ function App() {
     document.documentElement.lang = language
     window.localStorage.setItem('tic-tac-toe-language', language)
   }, [language])
-
-  useEffect(() => {
-    if (!onlineRoomId || !onlineUserId) return
-    return subscribeToRoom(
-      onlineRoomId,
-      onlineUserId,
-      setOnlineRoom,
-      () => { void closeOnlineRoom(onlineRoomId).catch(() => undefined) },
-    )
-  }, [onlineRoomId, onlineUserId])
-
-  useEffect(() => {
-    if (!onlineRoomId || onlineRoomStatus !== 'active' || !onlineTurnStartedAt) return
-    const timerKey = `${onlineRoomId}:${onlineTurnStartedAt}`
-    expiredTurn.current = ''
-    const updateTimer = () => {
-      const remaining = Math.max(0, Math.ceil((new Date(onlineTurnStartedAt).getTime() + 15_000 - Date.now()) / 1000))
-      setSecondsLeft(remaining)
-      if (remaining === 0 && expiredTurn.current !== timerKey) {
-        expiredTurn.current = timerKey
-        void expireOnlineTurn(onlineRoomId).then(setOnlineRoom).catch(() => undefined)
-      }
-    }
-    updateTimer()
-    const interval = window.setInterval(updateTimer, 250)
-    return () => window.clearInterval(interval)
-  }, [onlineRoomId, onlineRoomStatus, onlineTurnStartedAt])
 
   useEffect(() => {
     if (!winner) {
@@ -414,6 +403,23 @@ function App() {
   const mySymbol = myOnlineSymbol()
   const hasRequestedRematch = isOnline && onlineRoom.status === 'finished' && (mySymbol === 'X' ? onlineRoom.x_ready : mySymbol === 'O' ? onlineRoom.o_ready : false)
   const opponentRequestedRematch = isOnline && onlineRoom.status === 'finished' && (mySymbol === 'X' ? onlineRoom.o_ready : mySymbol === 'O' ? onlineRoom.x_ready : false)
+  const scorePlayers = (['X', 'O'] as Player[]).map((player) => ({
+    symbol: player,
+    name: isOnline ? (player === 'X' ? onlineRoom?.x_name ?? '' : onlineRoom?.o_name ?? '') : playerNames[player],
+    placeholder: player === 'X' ? t.playerX : t.playerO,
+    score: isOnline ? onlineRoom?.scores[player] ?? 0 : scores[player],
+    isNameEditable: !isOnline,
+  }))
+  const boardSquares = activeBoard.map((square, index) => ({
+    index,
+    value: square,
+    label: square ? format(t.squareFilled, { number: index + 1, player: displayName(square) }) : format(t.squareEmpty, { number: index + 1 }),
+    isWinning: Boolean(winningLine?.includes(index)),
+    isPending: pendingMoveIndex === index,
+    isDisabled: Boolean(square) || gameOver || pendingMoveIndex !== null || (Boolean(isOnline) && mySymbol !== activePlayer),
+  }))
+  const timer = isOnline && onlineRoom.status === 'active' ? format(t.seconds, { seconds: secondsLeft }) : undefined
+  const onlinePrimaryLabel = hasRequestedRematch ? t.waitingRound : opponentRequestedRematch ? t.acceptRematch : t.confirmRound
 
   return (
     <main className="app-shell">
@@ -423,66 +429,25 @@ function App() {
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
           {t.brand}
         </a>
-        <div className="header-controls">
-          <label className="language-select">
-            <span className="visually-hidden">{t.language}</span>
-            <select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
-              <option value="pt-BR">🇧🇷</option><option value="en">🇺🇸</option><option value="es">🇪🇸</option>
-            </select>
-          </label>
-          <button className="theme-toggle" type="button" onClick={() => setTheme((value) => value === 'light' ? 'dark' : 'light')} aria-label={format(t.switchTheme, { theme: theme === 'light' ? t.dark : t.light })}>
-            <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>{theme === 'light' ? t.dark : t.light}
-          </button>
-        </div>
+        <HeaderControls language={language} languageLabel={t.language} theme={theme} darkLabel={t.dark} lightLabel={t.light} switchThemeLabel={format(t.switchTheme, { theme: theme === 'light' ? t.dark : t.light })} onLanguageChange={setLanguage} onThemeToggle={() => setTheme((value) => value === 'light' ? 'dark' : 'light')} />
       </header>
 
       <section className="game-card" aria-labelledby="game-title">
         {screen === 'choose' ? (
-          <div className="mode-choice">
-            <div className="intro"><p className="eyebrow">{t.brand}</p><h1 id="game-title">{t.chooseTitle}</h1><p className="subtitle">{t.chooseSubtitle}</p></div>
-            <div className="mode-actions">
-              <button className="button primary-button" type="button" onClick={startLocalGame}>{t.playLocal}</button>
-              <button className="button secondary-button" type="button" onClick={() => setScreen('create')}>{t.playOnline}</button>
-            </div>
-          </div>
+          <ModeChoice eyebrow={t.brand} title={t.chooseTitle} subtitle={t.chooseSubtitle} localLabel={t.playLocal} onlineLabel={t.playOnline} onStartLocal={startLocalGame} onStartOnline={() => setScreen('create')} />
         ) : screen === 'create' || screen === 'join' ? (
-          <form className="room-form" onSubmit={(event) => { event.preventDefault(); void submitRoom(screen === 'create' ? 'create' : 'join') }}>
-            <div className="intro"><h1 id="game-title">{screen === 'create' ? t.createRoom : t.joinRoom}</h1><p className="subtitle">{t.subtitle}</p></div>
-            <label>{t.yourName}<input autoFocus value={onlineName} onChange={(event) => setOnlineName(event.target.value)} placeholder={t.namePlaceholder} maxLength={20} required disabled={roomPending} /></label>
-            {onlineError && <p className="form-message" role="alert">{onlineError}</p>}
-            <div className="actions"><button className="button secondary-button" type="button" onClick={returnToModes} disabled={roomPending}>{t.back}</button><button className="button primary-button" type="submit" disabled={roomPending}>{roomPending && <span className="spinner" aria-hidden="true" />}<span>{roomPending ? screen === 'create' ? t.creatingRoom : t.joiningRoom : screen === 'create' ? t.createRoom : t.joinRoom}</span></button></div>
-          </form>
+          <RoomForm mode={screen} title={screen === 'create' ? t.createRoom : t.joinRoom} subtitle={t.subtitle} nameLabel={t.yourName} namePlaceholder={t.namePlaceholder} name={onlineName} error={onlineError} isPending={roomPending} backLabel={t.back} submitLabel={screen === 'create' ? t.createRoom : t.joinRoom} pendingLabel={screen === 'create' ? t.creatingRoom : t.joiningRoom} onNameChange={setOnlineName} onBack={returnToModes} onSubmit={() => { void submitRoom(screen) }} />
         ) : (
           <>
-            <div className="intro">
-              <h1 id="game-title">{t.title}</h1><p className="subtitle">{t.subtitle}</p>
-            </div>
-            <div className="scoreboard" aria-label="Scoreboard">
-              {(['X', 'O'] as Player[]).map((player, index) => <Fragment key={player}>
-                <div className={`score score-${player.toLowerCase()}`}>
-                  <label className="score-player" htmlFor={`player-${player.toLowerCase()}-name`}>
-                    <span className="visually-hidden">{format(t.playerName, { player: player === 'X' ? t.playerX : t.playerO })}</span>
-                    <input id={`player-${player.toLowerCase()}-name`} value={isOnline ? (player === 'X' ? onlineRoom?.x_name ?? '' : onlineRoom?.o_name ?? '') : playerNames[player]} onChange={(event) => !isOnline && setPlayerNames((names) => ({ ...names, [player]: event.target.value }))} placeholder={player === 'X' ? t.playerX : t.playerO} maxLength={20} readOnly={Boolean(isOnline)} />
-                  </label>
-                  <strong>{isOnline ? onlineRoom?.scores[player] ?? 0 : scores[player]}</strong><span className="score-mark" aria-hidden="true">{player}</span>
-                </div>
-                {index === 0 && <div className="score-divider" aria-hidden="true">–</div>}
-              </Fragment>)}
-            </div>
-            {onlineWaiting ? <div className="waiting-panel"><p>{t.waiting}</p><button className="button primary-button copy-invite-button" type="button" onClick={copyInvite}>{copied ? t.copied : t.copyLink}</button><p className="qr-code-description">{t.scanQrCode}</p><div className="qr-code"><QRCodeSVG value={roomInviteUrl(onlineRoom.invite_code)} size={180} bgColor="#ffffff" fgColor="#171621" title={t.qrCodeLabel} /></div></div> : <>
-              <div className={`turn-status ${winner ? `winner-${winner.toLowerCase()}` : ''}`} aria-live="polite">
-                <span className={`turn-token ${winner ?? (isDraw ? '' : activePlayer.toLowerCase())}`} aria-hidden="true">{winner ?? (isDraw ? '—' : activePlayer)}</span><span>{status}</span>
-                {isOnline && onlineRoom.status === 'active' && <span className="turn-timer">{format(t.seconds, { seconds: secondsLeft })}</span>}
-              </div>
-              <div className="board" role="grid" aria-label={t.board}>
-                {activeBoard.map((square, index) => <button className={`square ${square ? `square-${square.toLowerCase()}` : ''} ${winningLine?.includes(index) ? 'winning-square' : ''} ${pendingMoveIndex === index ? 'square-loading' : ''}`} key={index} type="button" role="gridcell" onClick={() => void playSquare(index)} disabled={Boolean(square) || gameOver || pendingMoveIndex !== null || (Boolean(isOnline) && mySymbol !== activePlayer)} aria-label={square ? format(t.squareFilled, { number: index + 1, player: displayName(square) }) : format(t.squareEmpty, { number: index + 1 })}>{pendingMoveIndex === index ? <span className="square-spinner" aria-hidden="true" /> : square}</button>)}
-              </div>
+            <Intro title={t.title} subtitle={t.subtitle} />
+            <Scoreboard players={scorePlayers} playerNameLabel={(player) => format(t.playerName, { player: player === 'X' ? t.playerX : t.playerO })} onPlayerNameChange={(player, name) => { if (!isOnline) setPlayerNames((names) => ({ ...names, [player]: name })) }} />
+            {onlineWaiting ? <WaitingRoom message={t.waiting} copyLabel={copied ? t.copied : t.copyLink} scanLabel={t.scanQrCode} qrCodeLabel={t.qrCodeLabel} inviteUrl={roomInviteUrl(onlineRoom!.invite_code)} onCopy={() => { void copyInvite() }} /> : <>
+              <TurnStatus token={winner ?? (isDraw ? '—' : activePlayer)} message={status} timer={timer} winner={winner} />
+              <GameBoard label={t.board} squares={boardSquares} onSquareActivate={(index) => { void playSquare(index) }} />
               {pendingMoveIndex !== null && <p className="loading-message" role="status"><span className="spinner" aria-hidden="true" />{t.makingMove}</p>}
               {onlineError && <p className="form-message" role="alert">{onlineError}</p>}
               {opponentRequestedRematch && mySymbol && <p className="rematch-request" role="status">{format(t.rematchRequested, { player: displayName(nextPlayer(mySymbol)) })}</p>}
-              <div className="actions">
-                {isOnline ? <><button className="button secondary-button" type="button" onClick={() => void leaveRoom()}>{t.leaveRoom}</button>{onlineRoom.status === 'finished' && <button className="button primary-button" type="button" onClick={() => void confirmRound()}>{hasRequestedRematch ? t.waitingRound : opponentRequestedRematch ? t.acceptRematch : t.confirmRound}</button>}</> : <><button className="button secondary-button" type="button" onClick={resetLocalGame}>{t.resetScore}</button><button className="button primary-button" type="button" onClick={startNewLocalRound}>{t.newRound}</button></>}
-              </div>
+              {isOnline ? <GameActions secondaryLabel={t.leaveRoom} primaryLabel={onlineRoom.status === 'finished' ? onlinePrimaryLabel : undefined} onSecondaryAction={() => { void leaveRoom() }} onPrimaryAction={() => { void confirmRound() }} /> : <GameActions secondaryLabel={t.resetScore} primaryLabel={t.newRound} onSecondaryAction={resetLocalGame} onPrimaryAction={startNewLocalRound} />}
             </>}
           </>
         )}

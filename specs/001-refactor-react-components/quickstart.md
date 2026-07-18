@@ -36,6 +36,25 @@ pnpm dev
 - Composition behavior: local mode actions and online presentation/action guards with integration
   boundaries mocked.
 
+## Final Source Tree
+
+```text
+src/
+├── components/shared/              # HeaderControls and Intro
+├── features/
+│   ├── game/components/            # Scoreboard, TurnStatus, GameBoard, GameActions
+│   └── room/
+│       ├── components/             # ModeChoice, RoomForm, WaitingRoom
+│       └── hooks/                  # useRoomSubscription, useTurnCountdown
+├── lib/                            # Game rules, logger, Supabase service boundary
+├── test/setup.ts                   # jsdom cleanup
+├── types/app.ts                    # Shared app unions and translated labels
+└── App.tsx                         # State, effects orchestration, routes, and translations
+```
+
+Tests are colocated with the modules they characterize. Only `src/lib/online-game.ts` imports the
+Supabase SDK; presentation components receive data and callbacks from `App`.
+
 ## Manual Regression Journeys
 
 ### Shell and preferences

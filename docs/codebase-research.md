@@ -12,6 +12,10 @@ logging. A principal concentração de responsabilidades está em `src/App.tsx`,
 traduções, estado local e remoto, efeitos, comandos assíncronos e toda a renderização. Uma evolução
 incremental pode preservar essa arquitetura geral e extrair apenas fronteiras estáveis, uma por vez.
 
+> Nota de atualização (2026-07-18): as seções históricas abaixo registram a linha de base anterior
+> à refatoração. O mapa pós-refatoração e os riscos vigentes estão em
+> [Atualização pós-refatoração](#atualização-pós-refatoração), ao final deste documento.
+
 ## Estrutura atual de diretórios
 
 ```text
@@ -258,6 +262,45 @@ cliente de cache, biblioteca de estado, CSS-in-JS ou framework de componentes.
 - Logging por nomes de evento hierárquicos, como `supabase.rpc.failed` e `game.move.failed`.
 - Textos de interface centralizados em um objeto de traduções, em vez de espalhados no JSX.
 - CSS global organizado por blocos de componente visual e tokens para temas.
+
+## Atualização pós-refatoração
+
+### Mapa de módulos atual
+
+`App.tsx` permanece como raiz de composição e única proprietária do estado local, das traduções,
+das rotas manuais, da persistência de preferências e dos comandos de jogo/sala. O JSX visual foi
+movido sem alterar as classes CSS, textos, atributos ARIA ou contratos externos:
+
+- `src/components/shared/HeaderControls.tsx` renderiza apenas idioma e tema;
+- `src/components/shared/Intro.tsx` renderiza título, subtítulo e eyebrow;
+- `src/features/game/components/` contém placar, status, tabuleiro e ações;
+- `src/features/room/components/` contém escolha de modo, formulário e espera/QR;
+- `src/features/room/hooks/useRoomSubscription.ts` concentra inscrição e cleanup Realtime;
+- `src/features/room/hooks/useTurnCountdown.ts` concentra o intervalo de 250 ms e a expiração única;
+- `src/types/app.ts` e `src/features/game/types.ts` definem os limites de dados de apresentação.
+
+`src/lib/game.ts`, `src/lib/logger.ts` e `src/lib/online-game.ts` permanecem as fronteiras de regra
+pura, logging e integração. Componentes de apresentação não importam Supabase, persistence APIs ou
+o logger.
+
+### Estado, testes e convenções atuais
+
+O estado ainda está em `App`; hooks de sala recebem callbacks e devolvem apenas o ciclo de vida ou o
+tempo exibido. Isso evita provider, store, router ou camada de serviço adicional. Vitest, jsdom e
+React Testing Library foram adicionados como dependências de desenvolvimento. A suíte caracteriza
+regras puras, preferências, componentes de apresentação, partidas locais, operações online mockadas,
+inscrição e cronômetro. O comando é `pnpm test --run`.
+
+### Riscos de regressão remanescentes
+
+- Uma alteração de props pode mudar classes, ordem DOM, labels ou bloqueio de casas; preservar os
+  testes de componente e de `App` antes de mover markup novamente.
+- Os hooks de sala dependem de `roomId`, identidade, status e `turn_started_at`; alterações nas
+  dependências dos efeitos podem duplicar inscrições ou expirações.
+- A suíte usa mocks do serviço; criação/entrada, Realtime, presença, clipboard e responsividade ainda
+  exigem validação manual com Supabase configurado e duas sessões.
+- Contratos RPC, chaves de `localStorage`, URLs de convite e o formato de `OnlineRoom` continuam
+  externos e não devem ser alterados numa refatoração visual.
 - Commits recentes seguem Conventional Commits.
 - Regras críticas do multiplayer protegidas novamente no banco, dentro de transações com
   `SELECT ... FOR UPDATE`.

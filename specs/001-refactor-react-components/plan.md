@@ -222,3 +222,17 @@ visual, contract, accessibility, subscription, timer, or test regression before 
 No constitution violation is planned. The only new dependencies are development-only test tooling,
 required to satisfy the explicit automated-coverage gate; their alternatives and scope are recorded
 in [research.md](./research.md).
+
+## Final Validation Record
+
+**Automated validation (2026-07-18)**
+
+- `pnpm test --run`: passed (17 tests).
+- `pnpm lint`: passed.
+- `pnpm exec tsc -b`: passed.
+- `pnpm build`: passed.
+- Supabase import boundary: verified; only `src/lib/online-game.ts` imports the SDK.
+
+**Manual preservation validation (reported 2026-07-18)**: completed with distinct player sessions.
+Local gameplay and online rooms continued to work as expected, including the existing player flows.
+No regression was observed during this validation.

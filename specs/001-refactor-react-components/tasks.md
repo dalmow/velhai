@@ -17,13 +17,13 @@
 
 **Purpose**: Establish the required test runner without adding production dependencies or changing application behavior.
 
-- [ ] T001 Add Vitest, jsdom, React Testing Library, and the `test` script in `/Users/dalmazo/dev/velhai/package.json`.
-- [ ] T002 Update resolved development dependencies for the test stack in `/Users/dalmazo/dev/velhai/pnpm-lock.yaml`.
-- [ ] T003 Create the jsdom test configuration in `/Users/dalmazo/dev/velhai/vitest.config.ts`.
-- [ ] T004 Create shared test initialization in `/Users/dalmazo/dev/velhai/src/test/setup.ts`.
-- [ ] T005 Update TypeScript configuration to include the Vitest config in `/Users/dalmazo/dev/velhai/tsconfig.node.json`.
-- [ ] T006 [P] Add characterization tests for pure game rules and player transitions in `/Users/dalmazo/dev/velhai/src/lib/game.test.ts`.
-- [ ] T007 Add a minimal rendered-app smoke test in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
+- [X] T001 Add Vitest, jsdom, React Testing Library, and the `test` script in `/Users/dalmazo/dev/velhai/package.json`.
+- [X] T002 Update resolved development dependencies for the test stack in `/Users/dalmazo/dev/velhai/pnpm-lock.yaml`.
+- [X] T003 Create the jsdom test configuration in `/Users/dalmazo/dev/velhai/vitest.config.ts`.
+- [X] T004 Create shared test initialization in `/Users/dalmazo/dev/velhai/src/test/setup.ts`.
+- [X] T005 Update TypeScript configuration to include the Vitest config in `/Users/dalmazo/dev/velhai/tsconfig.node.json`.
+- [X] T006 [P] Add characterization tests for pure game rules and player transitions in `/Users/dalmazo/dev/velhai/src/lib/game.test.ts`.
+- [X] T007 Add a minimal rendered-app smoke test in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
 
 **Checkpoint**: Run `pnpm test --run`, `pnpm lint`, `pnpm exec tsc -b`, and `pnpm build` from `/Users/dalmazo/dev/velhai/`.
 
@@ -33,9 +33,9 @@
 
 **Purpose**: Add small, project-specific type boundaries used by the extracted presentation components. This phase must complete before user-story component extraction begins.
 
-- [ ] T008 Define shared screen, theme, language, and translated-label prop types in `/Users/dalmazo/dev/velhai/src/types/app.ts`.
-- [ ] T009 Define game presentation props and display-oriented types in `/Users/dalmazo/dev/velhai/src/features/game/types.ts`.
-- [ ] T010 Extend the rendered-app characterization coverage for language and persisted theme behavior in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
+- [X] T008 Define shared screen, theme, language, and translated-label prop types in `/Users/dalmazo/dev/velhai/src/types/app.ts`.
+- [X] T009 Define game presentation props and display-oriented types in `/Users/dalmazo/dev/velhai/src/features/game/types.ts`.
+- [X] T010 Extend the rendered-app characterization coverage for language and persisted theme behavior in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
 
 **Checkpoint**: Run `pnpm test --run`, `pnpm lint`, `pnpm exec tsc -b`, and `pnpm build` from `/Users/dalmazo/dev/velhai/`.
 
@@ -49,24 +49,24 @@
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Add interaction tests for shared header controls and intro navigation in `/Users/dalmazo/dev/velhai/src/components/shared/HeaderControls.test.tsx`.
-- [ ] T012 [P] [US1] Add rendering and interaction tests for the game board, status, scoreboard, and actions in `/Users/dalmazo/dev/velhai/src/features/game/components/GameBoard.test.tsx`.
-- [ ] T013 [P] [US1] Add rendering and interaction tests for room mode selection, room form, and waiting state in `/Users/dalmazo/dev/velhai/src/features/room/components/RoomForm.test.tsx`.
+- [X] T011 [P] [US1] Add interaction tests for shared header controls and intro navigation in `/Users/dalmazo/dev/velhai/src/components/shared/HeaderControls.test.tsx`.
+- [X] T012 [P] [US1] Add rendering and interaction tests for the game board, status, scoreboard, and actions in `/Users/dalmazo/dev/velhai/src/features/game/components/GameBoard.test.tsx`.
+- [X] T013 [P] [US1] Add rendering and interaction tests for room mode selection, room form, and waiting state in `/Users/dalmazo/dev/velhai/src/features/room/components/RoomForm.test.tsx`.
 
 ### Implementation for User Story 1
 
-- [ ] T014 [P] [US1] Extract theme and language controls into `/Users/dalmazo/dev/velhai/src/components/shared/HeaderControls.tsx` using the shared app types and existing CSS class names.
-- [ ] T015 [P] [US1] Extract the landing content and mode entry actions into `/Users/dalmazo/dev/velhai/src/components/shared/Intro.tsx` without moving translated copy out of the existing translation source.
-- [ ] T016 [P] [US1] Extract local/online mode selection into `/Users/dalmazo/dev/velhai/src/features/room/components/ModeChoice.tsx`.
-- [ ] T017 [P] [US1] Extract score display markup into `/Users/dalmazo/dev/velhai/src/features/game/components/Scoreboard.tsx`.
-- [ ] T018 [P] [US1] Extract turn, winner, and draw status markup into `/Users/dalmazo/dev/velhai/src/features/game/components/TurnStatus.tsx`.
-- [ ] T019 [P] [US1] Extract the accessible tic-tac-toe grid into `/Users/dalmazo/dev/velhai/src/features/game/components/GameBoard.tsx`.
-- [ ] T020 [P] [US1] Extract round and score actions into `/Users/dalmazo/dev/velhai/src/features/game/components/GameActions.tsx`.
-- [ ] T021 [P] [US1] Extract room-code entry and validation presentation into `/Users/dalmazo/dev/velhai/src/features/room/components/RoomForm.tsx`.
-- [ ] T022 [P] [US1] Extract the online waiting-room presentation into `/Users/dalmazo/dev/velhai/src/features/room/components/WaitingRoom.tsx`.
-- [ ] T023 [US1] Replace the corresponding JSX sections in `/Users/dalmazo/dev/velhai/src/App.tsx` with the extracted components while retaining all current state, handlers, translations, effects, CSS classes, and calls to `/Users/dalmazo/dev/velhai/src/lib/online-game.ts`.
-- [ ] T024 [US1] Update the application characterization scenarios for local win, draw, reset, and score reset flows in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
-- [ ] T025 [US1] Update the application characterization scenarios for create room, join room, waiting, and online move flows using mocks of `/Users/dalmazo/dev/velhai/src/lib/online-game.ts` in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
+- [X] T014 [P] [US1] Extract theme and language controls into `/Users/dalmazo/dev/velhai/src/components/shared/HeaderControls.tsx` using the shared app types and existing CSS class names.
+- [X] T015 [P] [US1] Extract the landing content and mode entry actions into `/Users/dalmazo/dev/velhai/src/components/shared/Intro.tsx` without moving translated copy out of the existing translation source.
+- [X] T016 [P] [US1] Extract local/online mode selection into `/Users/dalmazo/dev/velhai/src/features/room/components/ModeChoice.tsx`.
+- [X] T017 [P] [US1] Extract score display markup into `/Users/dalmazo/dev/velhai/src/features/game/components/Scoreboard.tsx`.
+- [X] T018 [P] [US1] Extract turn, winner, and draw status markup into `/Users/dalmazo/dev/velhai/src/features/game/components/TurnStatus.tsx`.
+- [X] T019 [P] [US1] Extract the accessible tic-tac-toe grid into `/Users/dalmazo/dev/velhai/src/features/game/components/GameBoard.tsx`.
+- [X] T020 [P] [US1] Extract round and score actions into `/Users/dalmazo/dev/velhai/src/features/game/components/GameActions.tsx`.
+- [X] T021 [P] [US1] Extract room-code entry and validation presentation into `/Users/dalmazo/dev/velhai/src/features/room/components/RoomForm.tsx`.
+- [X] T022 [P] [US1] Extract the online waiting-room presentation into `/Users/dalmazo/dev/velhai/src/features/room/components/WaitingRoom.tsx`.
+- [X] T023 [US1] Replace the corresponding JSX sections in `/Users/dalmazo/dev/velhai/src/App.tsx` with the extracted components while retaining all current state, handlers, translations, effects, CSS classes, and calls to `/Users/dalmazo/dev/velhai/src/lib/online-game.ts`.
+- [X] T024 [US1] Update the application characterization scenarios for local win, draw, reset, and score reset flows in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
+- [X] T025 [US1] Update the application characterization scenarios for create room, join room, waiting, and online move flows using mocks of `/Users/dalmazo/dev/velhai/src/lib/online-game.ts` in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
 
 **Checkpoint**: Run `pnpm test --run`, `pnpm lint`, `pnpm exec tsc -b`, and `pnpm build` from `/Users/dalmazo/dev/velhai/`; manually check theme persistence, language switching, keyboard grid access, local win/draw/reset, and both online room entry paths.
 
@@ -80,15 +80,15 @@
 
 ### Tests for User Story 2
 
-- [ ] T026 [P] [US2] Add isolated subscription lifecycle tests with a mocked room channel in `/Users/dalmazo/dev/velhai/src/features/room/hooks/useRoomSubscription.test.ts`.
-- [ ] T027 [P] [US2] Add fake-timer countdown lifecycle tests in `/Users/dalmazo/dev/velhai/src/features/room/hooks/useTurnCountdown.test.ts`.
+- [X] T026 [P] [US2] Add isolated subscription lifecycle tests with a mocked room channel in `/Users/dalmazo/dev/velhai/src/features/room/hooks/useRoomSubscription.test.ts`.
+- [X] T027 [P] [US2] Add fake-timer countdown lifecycle tests in `/Users/dalmazo/dev/velhai/src/features/room/hooks/useTurnCountdown.test.ts`.
 
 ### Implementation for User Story 2
 
-- [ ] T028 [US2] Extract the online room subscription, update callback, error handling, and unsubscribe cleanup into `/Users/dalmazo/dev/velhai/src/features/room/hooks/useRoomSubscription.ts` without changing the public functions in `/Users/dalmazo/dev/velhai/src/lib/online-game.ts`.
-- [ ] T029 [US2] Extract online-turn countdown interval setup and cleanup into `/Users/dalmazo/dev/velhai/src/features/room/hooks/useTurnCountdown.ts` while preserving the current countdown values and expiration behavior.
-- [ ] T030 [US2] Replace the matching subscription and timer effects in `/Users/dalmazo/dev/velhai/src/App.tsx` with the feature hooks, retaining state ownership and user-flow handlers in `App`.
-- [ ] T031 [US2] Extend online-flow characterization coverage for subscription-driven updates and timer expiration in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
+- [X] T028 [US2] Extract the online room subscription, update callback, error handling, and unsubscribe cleanup into `/Users/dalmazo/dev/velhai/src/features/room/hooks/useRoomSubscription.ts` without changing the public functions in `/Users/dalmazo/dev/velhai/src/lib/online-game.ts`.
+- [X] T029 [US2] Extract online-turn countdown interval setup and cleanup into `/Users/dalmazo/dev/velhai/src/features/room/hooks/useTurnCountdown.ts` while preserving the current countdown values and expiration behavior.
+- [X] T030 [US2] Replace the matching subscription and timer effects in `/Users/dalmazo/dev/velhai/src/App.tsx` with the feature hooks, retaining state ownership and user-flow handlers in `App`.
+- [X] T031 [US2] Extend online-flow characterization coverage for subscription-driven updates and timer expiration in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
 
 **Checkpoint**: Run `pnpm test --run`, `pnpm lint`, `pnpm exec tsc -b`, and `pnpm build` from `/Users/dalmazo/dev/velhai/`; manually verify a room updates after remote changes and the displayed online turn timer still expires as before.
 
@@ -102,10 +102,10 @@
 
 ### Tests and review safeguards for User Story 3
 
-- [ ] T032 [P] [US3] Add explicit mocked-client assertions that preserve create, join, move, reset, and leave call arguments in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
-- [ ] T033 [P] [US3] Add accessibility regression assertions for board cells and existing labeled controls in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
-- [ ] T034 [US3] Review extracted component props and remove only verified duplicated presentation code in `/Users/dalmazo/dev/velhai/src/App.tsx` without introducing generic UI wrappers or changing CSS selectors.
-- [ ] T035 [US3] Update the post-refactor module map, state ownership notes, and regression risks in `/Users/dalmazo/dev/velhai/docs/codebase-research.md`.
+- [X] T032 [P] [US3] Add explicit mocked-client assertions that preserve create, join, move, reset, and leave call arguments in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
+- [X] T033 [P] [US3] Add accessibility regression assertions for board cells and existing labeled controls in `/Users/dalmazo/dev/velhai/src/App.test.tsx`.
+- [X] T034 [US3] Review extracted component props and remove only verified duplicated presentation code in `/Users/dalmazo/dev/velhai/src/App.tsx` without introducing generic UI wrappers or changing CSS selectors.
+- [X] T035 [US3] Update the post-refactor module map, state ownership notes, and regression risks in `/Users/dalmazo/dev/velhai/docs/codebase-research.md`.
 
 **Checkpoint**: Run `pnpm test --run`, `pnpm lint`, `pnpm exec tsc -b`, and `pnpm build` from `/Users/dalmazo/dev/velhai/`; perform the full manual behavior checklist in `/Users/dalmazo/dev/velhai/specs/001-refactor-react-components/quickstart.md`.
 
@@ -115,9 +115,9 @@
 
 **Purpose**: Finish only evidence-based cleanup and record validation; do not make unrelated visual, routing, API, dependency, or architecture changes.
 
-- [ ] T036 Verify that no component imports Supabase directly outside `/Users/dalmazo/dev/velhai/src/lib/online-game.ts` and correct any violation in `/Users/dalmazo/dev/velhai/src/App.tsx`.
-- [ ] T037 Verify the final source tree and validation commands in `/Users/dalmazo/dev/velhai/specs/001-refactor-react-components/quickstart.md`.
-- [ ] T038 Run and record the final lint, type-check, test, build, and manual-preservation results in `/Users/dalmazo/dev/velhai/specs/001-refactor-react-components/plan.md`.
+- [X] T036 Verify that no component imports Supabase directly outside `/Users/dalmazo/dev/velhai/src/lib/online-game.ts` and correct any violation in `/Users/dalmazo/dev/velhai/src/App.tsx`.
+- [X] T037 Verify the final source tree and validation commands in `/Users/dalmazo/dev/velhai/specs/001-refactor-react-components/quickstart.md`.
+- [X] T038 Run and record the final lint, type-check, test, build, and manual-preservation results in `/Users/dalmazo/dev/velhai/specs/001-refactor-react-components/plan.md`.
 
 **Final validation**: Run `pnpm lint`, `pnpm exec tsc -b`, `pnpm test --run`, and `pnpm build` from `/Users/dalmazo/dev/velhai/`, then complete the manual verification checklist in `specs/001-refactor-react-components/quickstart.md`.
 
