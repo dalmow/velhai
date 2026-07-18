@@ -160,3 +160,16 @@ The MVP is Phase 1 through Phase 3 (T001–T025): a testable presentation-compon
 3. Extract low-risk presentation components while `App` retains existing state, effects, translations, handlers, styles, and HTTP/service calls.
 4. Extract the two effect lifecycles only after the visual extraction is stable.
 5. Add contract/accessibility assertions, update the research document, and run all required gates after every phase.
+
+## Phase 7: Convergence
+
+- [X] T039 Restore `docs/multiplayer-setup.md` and `docs/features/multiplayer-game.md`, or record and obtain approval for their removal in a separate scoped artifact, per FR-012, SC-007, Constitution X–XI, and R-001 (unrequested).
+- [X] T040 Remove the unused `mode` prop and `RoomFormMode` type from `src/features/room/components/RoomForm.tsx`, `src/App.tsx`, and `src/features/room/components/RoomForm.test.tsx`; verify the related tests, type-check, lint, and build, per FR-006, RR-002, SC-004, and R-002 (partial).
+- [X] T041 Add rerender coverage for changes to `roomId` and `userId` in `src/features/room/hooks/useRoomSubscription.test.ts` and ensure stale callbacks are ignored in `src/features/room/hooks/useRoomSubscription.ts`; verify the related tests and all quality gates, per FR-007, FR-010, RR-003, SC-003, and R-003 (partial).
+- [X] T042 Record reproducible manual-validation results by theme, all three languages, desktop and narrow viewports, reduced motion, clipboard failure, presence, and Realtime behavior in `specs/001-refactor-react-components/quickstart.md` and `specs/001-refactor-react-components/plan.md`, per FR-002, FR-011, SC-001, SC-002, and R-004 (partial).
+- [X] T043 Update the completion status in `specs/001-refactor-react-components/spec.md` and align the documented `TurnStatus` props in `specs/001-refactor-react-components/plan.md` with `src/features/game/components/TurnStatus.tsx`, per FR-015 and R-005 (partial).
+
+## Phase 8: Convergence
+
+- [X] T044 Record the project-owner-approved, intentional removal of `docs/multiplayer-setup.md` and `docs/features/multiplayer-game.md` in `specs/001-refactor-react-components/validation/remediation.md`, including its scope decision, per FR-012, SC-007, Constitution X–XI, and R-001 (unrequested).
+- [X] T045 Perform and record the manual validation results for both themes, all three languages, desktop and narrow viewports, reduced motion, clipboard failure, presence, and individual Realtime scenarios in `specs/001-refactor-react-components/quickstart.md` and `specs/001-refactor-react-components/plan.md`, including environment, sessions, and observed outcome, per FR-002, FR-011, SC-001, SC-002, and R-004 (partial).

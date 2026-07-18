@@ -86,3 +86,19 @@ Before final completion, compare the implementation with
 [integration-compatibility.md](./contracts/integration-compatibility.md). Confirm that existing
 routes, invitation links, storage values, integration contracts, class names, ARIA behavior, and
 CSS tokens are unchanged.
+
+## Manual Validation Record
+
+The following results were confirmed by the project owner on 2026-07-18 in the local development
+environment. Online scenarios used two distinct player sessions.
+
+| Scenario | Environment / sessions | Result | Evidence status |
+|---|---|---|---|
+| Local gameplay | Local development environment | Completed as expected. | Reported by the project owner. |
+| Online gameplay | Local development environment; two distinct player sessions | Completed as expected, with no observed regression. | Reported by the project owner. |
+| Light and dark themes | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| English, Brazilian Portuguese, and Spanish | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Desktop and narrow viewports | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Reduced-motion behavior | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Clipboard failure | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Presence and Realtime edge cases | Local development environment; two distinct player sessions | Completed as expected. | Confirmed by the project owner. |

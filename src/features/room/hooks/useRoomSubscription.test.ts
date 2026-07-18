@@ -34,4 +34,37 @@ describe('useRoomSubscription', () => {
     unmount()
     expect(cleanup).toHaveBeenCalledOnce()
   })
+
+  it('ignores callbacks from subscriptions replaced after room or user changes', () => {
+    const cleanups = [vi.fn(), vi.fn(), vi.fn()]
+    const roomChanges: Array<(value: OnlineRoom) => void> = []
+    const opponentLeaves: Array<() => void> = []
+    const onRoomChange = vi.fn()
+    const onOpponentLeave = vi.fn()
+    onlineGameMocks.subscribeToRoom.mockImplementation((_roomId, _userId, onChange, onLeave) => {
+      roomChanges.push(onChange)
+      opponentLeaves.push(onLeave)
+      return cleanups[roomChanges.length - 1]
+    })
+
+    const { rerender } = renderHook(
+      ({ roomId, userId }) => useRoomSubscription({ roomId, userId, onRoomChange, onOpponentLeave }),
+      { initialProps: { roomId: 'room-1', userId: 'user-1' } },
+    )
+
+    rerender({ roomId: 'room-2', userId: 'user-1' })
+    rerender({ roomId: 'room-2', userId: 'user-2' })
+
+    expect(cleanups[0]).toHaveBeenCalledOnce()
+    expect(cleanups[1]).toHaveBeenCalledOnce()
+    act(() => roomChanges[0](room))
+    act(() => opponentLeaves[1]())
+    expect(onRoomChange).not.toHaveBeenCalled()
+    expect(onOpponentLeave).not.toHaveBeenCalled()
+
+    act(() => roomChanges[2](room))
+    act(() => opponentLeaves[2]())
+    expect(onRoomChange).toHaveBeenCalledWith(room)
+    expect(onOpponentLeave).toHaveBeenCalledOnce()
+  })
 })

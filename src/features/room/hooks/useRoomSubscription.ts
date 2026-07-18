@@ -14,11 +14,18 @@ export function useRoomSubscription({ roomId, userId, onRoomChange, onOpponentLe
 
   useEffect(() => {
     if (!roomId || !userId) return
-    return subscribeToRoom(
+    let isActive = true
+
+    const unsubscribe = subscribeToRoom(
       roomId,
       userId,
-      (room) => callbacks.current.onRoomChange(room),
-      () => callbacks.current.onOpponentLeave(),
+      (room) => { if (isActive) callbacks.current.onRoomChange(room) },
+      () => { if (isActive) callbacks.current.onOpponentLeave() },
     )
+
+    return () => {
+      isActive = false
+      unsubscribe()
+    }
   }, [roomId, userId])
 }
