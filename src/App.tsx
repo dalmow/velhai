@@ -14,6 +14,7 @@ import {
   subscribeToRoom,
   type OnlineRoom,
 } from './lib/online-game'
+import { errorMessage, logError, logInfo } from './lib/logger'
 
 type Theme = 'light' | 'dark'
 type Language = 'en' | 'pt-BR'
@@ -46,6 +47,7 @@ const translations = {
     leaveRoom: 'Leave room',
     roomUnavailable: 'This room is unavailable. It may be full or already closed.',
     onlineUnavailable: 'Online games need Supabase configuration before they can start.',
+    onlineRequestFailed: 'The online action failed: {error}',
     opponentLeft: 'Your opponent left. You win this game.',
     timeout: '{player} ran out of time. {winner} wins!',
     seconds: '{seconds}s',
@@ -93,6 +95,7 @@ const translations = {
     leaveRoom: 'Sair da sala',
     roomUnavailable: 'Esta sala não está disponível. Ela pode estar cheia ou já ter sido encerrada.',
     onlineUnavailable: 'Jogos online precisam da configuração do Supabase para começar.',
+    onlineRequestFailed: 'A ação online falhou: {error}',
     opponentLeft: 'Seu oponente saiu. Você venceu esta partida.',
     timeout: '{player} ficou sem tempo. {winner} venceu!',
     seconds: '{seconds}s',
@@ -253,8 +256,9 @@ function App() {
     try {
       setPendingMoveIndex(index)
       setOnlineRoom(await playOnlineSquare(onlineRoom.id, index))
-    } catch {
-      setOnlineError(t.roomUnavailable)
+    } catch (error) {
+      logError('game.move.failed', error, { roomId: onlineRoom.id, square: index })
+      setOnlineError(format(t.onlineRequestFailed, { error: errorMessage(error) }))
     } finally {
       setPendingMoveIndex(null)
     }
@@ -274,6 +278,7 @@ function App() {
     if (roomPending) return
     setOnlineError('')
     if (!isOnlineConfigured) {
+      logInfo('game.room.blocked.missing-configuration')
       setOnlineError(t.onlineUnavailable)
       return
     }
@@ -286,8 +291,9 @@ function App() {
       setOnlineUserId(await getOnlineUserId())
       window.history.replaceState({}, '', `/room/${room.invite_code}`)
       setScreen('online')
-    } catch {
-      setOnlineError(action === 'join' ? t.roomUnavailable : t.onlineUnavailable)
+    } catch (error) {
+      logError('game.room.submit.failed', error, { action })
+      setOnlineError(format(t.onlineRequestFailed, { error: errorMessage(error) }))
     } finally {
       setRoomPending(false)
     }
@@ -299,13 +305,16 @@ function App() {
       await navigator.clipboard.writeText(roomInviteUrl(onlineRoom.invite_code))
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2_000)
-    } catch {
+    } catch (error) {
+      logError('game.invite.copy.failed', error, { roomId: onlineRoom.id })
       setOnlineError(roomInviteUrl(onlineRoom.invite_code))
     }
   }
 
   async function leaveRoom() {
-    if (onlineRoom) await closeOnlineRoom(onlineRoom.id).catch(() => undefined)
+    if (onlineRoom) await closeOnlineRoom(onlineRoom.id).catch((error: unknown) => {
+      logError('game.room.leave.failed', error, { roomId: onlineRoom.id })
+    })
     returnToModes()
   }
 
@@ -313,8 +322,9 @@ function App() {
     if (!onlineRoom) return
     try {
       setOnlineRoom(await confirmOnlineRound(onlineRoom.id))
-    } catch {
-      setOnlineError(t.roomUnavailable)
+    } catch (error) {
+      logError('game.round.confirm.failed', error, { roomId: onlineRoom.id })
+      setOnlineError(format(t.onlineRequestFailed, { error: errorMessage(error) }))
     }
   }
 
