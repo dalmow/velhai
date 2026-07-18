@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import './App.css'
 import { getWinningLine, nextPlayer, type Player, type Square } from './lib/game'
@@ -18,7 +18,7 @@ import {
 import { errorMessage, logError, logInfo } from './lib/logger'
 
 type Theme = 'light' | 'dark'
-type Language = 'en' | 'pt-BR'
+type Language = 'en' | 'es' | 'pt-BR'
 type Screen = 'choose' | 'local' | 'create' | 'join' | 'online'
 
 const translations = {
@@ -43,6 +43,8 @@ const translations = {
     scanQrCode: 'Scan this QR code to join the room.',
     qrCodeLabel: 'QR code for the room invite link',
     waitingRound: 'Waiting for the other player to start a new round.',
+    rematchRequested: '{player} requested a rematch.',
+    acceptRematch: 'Accept rematch',
     confirmRound: 'New round',
     leaveRoom: 'Leave room',
     roomUnavailable: 'This room is unavailable. It may be full or already closed.',
@@ -90,6 +92,8 @@ const translations = {
     scanQrCode: 'Escaneie este QR code para entrar na sala.',
     qrCodeLabel: 'QR code do link de convite da sala',
     waitingRound: 'Aguardando o outro jogador iniciar uma nova rodada.',
+    rematchRequested: '{player} pediu uma revanche.',
+    acceptRematch: 'Aceitar revanche',
     confirmRound: 'Nova rodada',
     leaveRoom: 'Sair da sala',
     roomUnavailable: 'Esta sala não está disponível. Ela pode estar cheia ou já ter sido encerrada.',
@@ -116,7 +120,64 @@ const translations = {
     light: 'claro',
     language: 'Idioma',
   },
+  es: {
+    brand: 'Tres en raya',
+    title: 'Haz tu jugada.',
+    subtitle: 'Quien alinee tres marcas primero gana la ronda.',
+    chooseTitle: 'Jueguen juntos.',
+    chooseSubtitle: 'Elige jugar en este dispositivo o invita a alguien en línea.',
+    playLocal: 'Jugar localmente',
+    playOnline: 'Jugar en línea',
+    createRoom: 'Crear sala',
+    joinRoom: 'Unirse a una sala',
+    creatingRoom: 'Creando sala…',
+    joiningRoom: 'Uniéndose a la sala…',
+    makingMove: 'Enviando jugada…',
+    yourName: 'Tu nombre',
+    namePlaceholder: 'Escribe tu nombre',
+    waiting: 'Esperando a que se una tu oponente.',
+    copyLink: 'Copiar enlace',
+    copied: '¡Copiado!',
+    scanQrCode: 'Escanea este código QR para unirte a la sala.',
+    qrCodeLabel: 'Código QR del enlace de invitación de la sala',
+    waitingRound: 'Esperando a que el otro jugador inicie una nueva ronda.',
+    rematchRequested: '{player} pidió una revancha.',
+    acceptRematch: 'Aceptar revancha',
+    confirmRound: 'Nueva ronda',
+    leaveRoom: 'Salir de la sala',
+    roomUnavailable: 'Esta sala no está disponible. Puede estar llena o ya cerrada.',
+    onlineUnavailable: 'Los juegos en línea necesitan la configuración de Supabase para empezar.',
+    onlineRequestFailed: 'La acción en línea falló: {error}',
+    opponentLeft: 'Tu oponente salió. ¡Ganas esta partida!',
+    timeout: 'A {player} se le acabó el tiempo. ¡{winner} gana!',
+    seconds: '{seconds}s',
+    playerX: 'Jugador X',
+    playerO: 'Jugador O',
+    playerName: 'Nombre de {player}',
+    turn: 'Turno de {player}',
+    wins: '¡{player} gana esta ronda!',
+    draw: '¡Empate!',
+    resetScore: 'Reiniciar marcador',
+    newRound: 'Nueva ronda',
+    back: 'Volver',
+    passScreen: 'Pasa la pantalla a tu oponente después de cada jugada.',
+    board: 'Tablero de tres en raya',
+    squareFilled: 'Casilla {number}: {player}',
+    squareEmpty: 'Casilla {number}: vacía',
+    switchTheme: 'Cambiar al tema {theme}',
+    dark: 'oscuro',
+    light: 'claro',
+    language: 'Idioma',
+  },
 } as const
+
+const confettiColors = ['#7651e8', '#1fa970', '#f19a3e', '#e05a7d', '#4b8df8']
+const confettiPieces = Array.from({ length: 36 }, (_, index) => ({
+  color: confettiColors[index % confettiColors.length],
+  delay: `${(index % 9) * -0.12}s`,
+  left: `${(index * 37) % 100}%`,
+  rotation: `${(index * 53) % 180}deg`,
+}))
 
 function inviteCodeFromLocation() {
   const match = window.location.pathname.match(/^\/room\/([^/]+)\/?$/)
@@ -138,13 +199,15 @@ function App() {
   const [pendingMoveIndex, setPendingMoveIndex] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(15)
+  const [showConfetti, setShowConfetti] = useState(false)
   const expiredTurn = useRef('')
   const [language, setLanguage] = useState<Language>(() => {
-    return window.localStorage.getItem('tic-tac-toe-language') === 'en' ? 'en' : 'pt-BR'
+    const savedLanguage = window.localStorage.getItem('tic-tac-toe-language')
+    return savedLanguage === 'en' || savedLanguage === 'es' || savedLanguage === 'pt-BR' ? savedLanguage : 'pt-BR'
   })
   const [theme, setTheme] = useState<Theme>(() => {
     const savedTheme = window.localStorage.getItem('tic-tac-toe-theme')
-    return savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'dark'
+    return savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light'
   })
 
   const t = translations[language]
@@ -219,6 +282,17 @@ function App() {
     const interval = window.setInterval(updateTimer, 250)
     return () => window.clearInterval(interval)
   }, [onlineRoomId, onlineRoomStatus, onlineTurnStartedAt])
+
+  useEffect(() => {
+    if (!winner) {
+      setShowConfetti(false)
+      return
+    }
+
+    setShowConfetti(true)
+    const timeout = window.setTimeout(() => setShowConfetti(false), 3_400)
+    return () => window.clearTimeout(timeout)
+  }, [winner])
 
   function startLocalGame() {
     window.history.replaceState({}, '', '/')
@@ -338,9 +412,12 @@ function App() {
 
   const onlineWaiting = isOnline && onlineRoom.status === 'waiting'
   const mySymbol = myOnlineSymbol()
+  const hasRequestedRematch = isOnline && onlineRoom.status === 'finished' && (mySymbol === 'X' ? onlineRoom.x_ready : mySymbol === 'O' ? onlineRoom.o_ready : false)
+  const opponentRequestedRematch = isOnline && onlineRoom.status === 'finished' && (mySymbol === 'X' ? onlineRoom.o_ready : mySymbol === 'O' ? onlineRoom.x_ready : false)
 
   return (
     <main className="app-shell">
+      {showConfetti && <div className="confetti" aria-hidden="true">{confettiPieces.map((piece, index) => <i key={index} className="confetti-piece" style={{ '--confetti-color': piece.color, '--confetti-delay': piece.delay, '--confetti-left': piece.left, '--confetti-rotation': piece.rotation } as CSSProperties} />)}</div>}
       <header className="topbar">
         <a className="brand" href="/" onClick={returnToModes} aria-label={t.brand}>
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
@@ -350,7 +427,7 @@ function App() {
           <label className="language-select">
             <span className="visually-hidden">{t.language}</span>
             <select value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
-              <option value="en">🇺🇸</option><option value="pt-BR">🇧🇷</option>
+              <option value="pt-BR">🇧🇷</option><option value="en">🇺🇸</option><option value="es">🇪🇸</option>
             </select>
           </label>
           <button className="theme-toggle" type="button" onClick={() => setTheme((value) => value === 'light' ? 'dark' : 'light')} aria-label={format(t.switchTheme, { theme: theme === 'light' ? t.dark : t.light })}>
@@ -402,8 +479,9 @@ function App() {
               </div>
               {pendingMoveIndex !== null && <p className="loading-message" role="status"><span className="spinner" aria-hidden="true" />{t.makingMove}</p>}
               {onlineError && <p className="form-message" role="alert">{onlineError}</p>}
+              {opponentRequestedRematch && mySymbol && <p className="rematch-request" role="status">{format(t.rematchRequested, { player: displayName(nextPlayer(mySymbol)) })}</p>}
               <div className="actions">
-                {isOnline ? <><button className="button secondary-button" type="button" onClick={() => void leaveRoom()}>{t.leaveRoom}</button>{onlineRoom.status === 'finished' && <button className="button primary-button" type="button" onClick={() => void confirmRound()}>{mySymbol === 'X' && onlineRoom.x_ready || mySymbol === 'O' && onlineRoom.o_ready ? t.waitingRound : t.confirmRound}</button>}</> : <><button className="button secondary-button" type="button" onClick={resetLocalGame}>{t.resetScore}</button><button className="button primary-button" type="button" onClick={startNewLocalRound}>{t.newRound}</button></>}
+                {isOnline ? <><button className="button secondary-button" type="button" onClick={() => void leaveRoom()}>{t.leaveRoom}</button>{onlineRoom.status === 'finished' && <button className="button primary-button" type="button" onClick={() => void confirmRound()}>{hasRequestedRematch ? t.waitingRound : opponentRequestedRematch ? t.acceptRematch : t.confirmRound}</button>}</> : <><button className="button secondary-button" type="button" onClick={resetLocalGame}>{t.resetScore}</button><button className="button primary-button" type="button" onClick={startNewLocalRound}>{t.newRound}</button></>}
               </div>
             </>}
           </>

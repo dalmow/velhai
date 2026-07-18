@@ -260,6 +260,32 @@ h1 {
 .square-o { color: var(--o-color); }
 .winning-square { border-color: currentColor; background: var(--win-background); }
 
+.confetti {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  left: var(--confetti-left);
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--confetti-color);
+  animation: confetti-fall 3.2s cubic-bezier(.2, .7, .3, 1) var(--confetti-delay) both;
+  transform: rotate(var(--confetti-rotation));
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, -24px, 0) rotate(var(--confetti-rotation)); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(45px, 110vh, 0) rotate(calc(var(--confetti-rotation) + 540deg)); }
+}
+
 .spinner,
 .square-spinner {
   display: inline-block;
@@ -380,6 +406,18 @@ h1 {
   font-weight: 700;
 }
 
+.rematch-request {
+  margin: 18px 0 -8px;
+  padding: 11px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  color: var(--text-primary);
+  background: var(--surface-muted);
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
 .loading-message {
   display: flex;
   align-items: center;
@@ -457,6 +495,10 @@ button:focus-visible, a:focus-visible {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
 }
 
 @media (max-width: 440px) {
