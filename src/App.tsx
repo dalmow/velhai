@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import './App.css'
 import { getWinningLine, nextPlayer, type Player, type Square } from './lib/game'
 import {
@@ -36,12 +37,11 @@ const translations = {
     makingMove: 'Making move…',
     yourName: 'Your name',
     namePlaceholder: 'Enter your name',
-    inviteCode: 'Room code',
-    invitePlaceholder: 'Paste the room code',
     waiting: 'Waiting for your opponent to join.',
-    shareInvite: 'Share this invite link:',
     copyLink: 'Copy link',
     copied: 'Copied!',
+    scanQrCode: 'Scan this QR code to join the room.',
+    qrCodeLabel: 'QR code for the room invite link',
     waitingRound: 'Waiting for the other player to start a new round.',
     confirmRound: 'New round',
     leaveRoom: 'Leave room',
@@ -84,12 +84,11 @@ const translations = {
     makingMove: 'Enviando jogada…',
     yourName: 'Seu nome',
     namePlaceholder: 'Digite seu nome',
-    inviteCode: 'Código da sala',
-    invitePlaceholder: 'Cole o código da sala',
     waiting: 'Aguardando o outro jogador entrar.',
-    shareInvite: 'Envie este link de convite:',
     copyLink: 'Copiar link',
     copied: 'Copiado!',
+    scanQrCode: 'Escaneie este QR code para entrar na sala.',
+    qrCodeLabel: 'QR code do link de convite da sala',
     waitingRound: 'Aguardando o outro jogador iniciar uma nova rodada.',
     confirmRound: 'Nova rodada',
     leaveRoom: 'Sair da sala',
@@ -134,7 +133,6 @@ function App() {
   const [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null)
   const [onlineUserId, setOnlineUserId] = useState<string | null>(null)
   const [onlineName, setOnlineName] = useState('')
-  const [roomCode, setRoomCode] = useState(invitationCode)
   const [onlineError, setOnlineError] = useState('')
   const [roomPending, setRoomPending] = useState(false)
   const [pendingMoveIndex, setPendingMoveIndex] = useState<number | null>(null)
@@ -286,7 +284,7 @@ function App() {
       setRoomPending(true)
       const room = action === 'create'
         ? await createOnlineRoom(onlineName)
-        : await joinOnlineRoom(roomCode.trim(), onlineName)
+        : await joinOnlineRoom(invitationCode, onlineName)
       setOnlineRoom(room)
       setOnlineUserId(await getOnlineUserId())
       window.history.replaceState({}, '', `/room/${room.invite_code}`)
@@ -374,7 +372,6 @@ function App() {
           <form className="room-form" onSubmit={(event) => { event.preventDefault(); void submitRoom(screen === 'create' ? 'create' : 'join') }}>
             <div className="intro"><h1 id="game-title">{screen === 'create' ? t.createRoom : t.joinRoom}</h1><p className="subtitle">{t.subtitle}</p></div>
             <label>{t.yourName}<input autoFocus value={onlineName} onChange={(event) => setOnlineName(event.target.value)} placeholder={t.namePlaceholder} maxLength={20} required disabled={roomPending} /></label>
-            {screen === 'join' && <label>{t.inviteCode}<input value={roomCode} onChange={(event) => setRoomCode(event.target.value)} placeholder={t.invitePlaceholder} required disabled={roomPending} /></label>}
             {onlineError && <p className="form-message" role="alert">{onlineError}</p>}
             <div className="actions"><button className="button secondary-button" type="button" onClick={returnToModes} disabled={roomPending}>{t.back}</button><button className="button primary-button" type="submit" disabled={roomPending}>{roomPending && <span className="spinner" aria-hidden="true" />}<span>{roomPending ? screen === 'create' ? t.creatingRoom : t.joiningRoom : screen === 'create' ? t.createRoom : t.joinRoom}</span></button></div>
           </form>
@@ -395,7 +392,7 @@ function App() {
                 {index === 0 && <div className="score-divider" aria-hidden="true">–</div>}
               </Fragment>)}
             </div>
-            {onlineWaiting ? <div className="waiting-panel"><p>{t.waiting}</p><p className="invite-link">{t.shareInvite}<br /><code>{roomInviteUrl(onlineRoom.invite_code)}</code></p><button className="button primary-button" type="button" onClick={copyInvite}>{copied ? t.copied : t.copyLink}</button></div> : <>
+            {onlineWaiting ? <div className="waiting-panel"><p>{t.waiting}</p><button className="button primary-button copy-invite-button" type="button" onClick={copyInvite}>{copied ? t.copied : t.copyLink}</button><p className="qr-code-description">{t.scanQrCode}</p><div className="qr-code"><QRCodeSVG value={roomInviteUrl(onlineRoom.invite_code)} size={180} bgColor="#ffffff" fgColor="#171621" title={t.qrCodeLabel} /></div></div> : <>
               <div className={`turn-status ${winner ? `winner-${winner.toLowerCase()}` : ''}`} aria-live="polite">
                 <span className={`turn-token ${winner ?? (isDraw ? '' : activePlayer.toLowerCase())}`} aria-hidden="true">{winner ?? (isDraw ? '—' : activePlayer)}</span><span>{status}</span>
                 {isOnline && onlineRoom.status === 'active' && <span className="turn-timer">{format(t.seconds, { seconds: secondsLeft })}</span>}

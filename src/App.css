@@ -397,7 +397,7 @@ h1 {
   justify-items: center;
   gap: 14px;
   margin-top: 30px;
-  padding: 22px;
+  padding: clamp(18px, 5vw, 24px);
   border: 1px dashed var(--border-strong);
   border-radius: 17px;
   color: var(--text-secondary);
@@ -406,16 +406,29 @@ h1 {
 
 .waiting-panel p { margin: 0; }
 
-.invite-link {
-  overflow-wrap: anywhere;
-  font-size: 0.79rem;
-  line-height: 1.6;
+.copy-invite-button {
+  width: min(100%, 260px);
 }
 
-.invite-link code {
-  color: var(--text-primary);
-  font-family: inherit;
+.qr-code-description {
+  font-size: 0.82rem;
   font-weight: 700;
+}
+
+.qr-code {
+  display: grid;
+  width: min(100%, 204px);
+  place-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.qr-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .turn-timer {
@@ -454,4 +467,5 @@ button:focus-visible, a:focus-visible {
   .score-player { font-size: 0.66rem; }
   .square { border-radius: 14px; }
   .mode-actions { grid-template-columns: 1fr; }
+  .waiting-panel { gap: 12px; }
 }
