@@ -1,9 +1,6 @@
 import Intro from '../../../components/shared/Intro'
 
-export type RoomFormMode = 'create' | 'join'
-
 type RoomFormProps = {
-  mode: RoomFormMode
   title: string
   subtitle: string
   nameLabel: string

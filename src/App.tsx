@@ -436,7 +436,7 @@ function App() {
         {screen === 'choose' ? (
           <ModeChoice eyebrow={t.brand} title={t.chooseTitle} subtitle={t.chooseSubtitle} localLabel={t.playLocal} onlineLabel={t.playOnline} onStartLocal={startLocalGame} onStartOnline={() => setScreen('create')} />
         ) : screen === 'create' || screen === 'join' ? (
-          <RoomForm mode={screen} title={screen === 'create' ? t.createRoom : t.joinRoom} subtitle={t.subtitle} nameLabel={t.yourName} namePlaceholder={t.namePlaceholder} name={onlineName} error={onlineError} isPending={roomPending} backLabel={t.back} submitLabel={screen === 'create' ? t.createRoom : t.joinRoom} pendingLabel={screen === 'create' ? t.creatingRoom : t.joiningRoom} onNameChange={setOnlineName} onBack={returnToModes} onSubmit={() => { void submitRoom(screen) }} />
+          <RoomForm title={screen === 'create' ? t.createRoom : t.joinRoom} subtitle={t.subtitle} nameLabel={t.yourName} namePlaceholder={t.namePlaceholder} name={onlineName} error={onlineError} isPending={roomPending} backLabel={t.back} submitLabel={screen === 'create' ? t.createRoom : t.joinRoom} pendingLabel={screen === 'create' ? t.creatingRoom : t.joiningRoom} onNameChange={setOnlineName} onBack={returnToModes} onSubmit={() => { void submitRoom(screen) }} />
         ) : (
           <>
             <Intro title={t.title} subtitle={t.subtitle} />

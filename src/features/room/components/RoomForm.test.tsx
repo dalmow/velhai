@@ -22,7 +22,7 @@ describe('room presentation', () => {
     const onSubmit = vi.fn()
     const onBack = vi.fn()
     const onCopy = vi.fn()
-    render(<><RoomForm mode="create" title="Criar sala" subtitle="Faça sua jogada." nameLabel="Seu nome" namePlaceholder="Digite seu nome" name="" error="" isPending={false} backLabel="Voltar" submitLabel="Criar sala" pendingLabel="Criando sala…" onNameChange={onNameChange} onBack={onBack} onSubmit={onSubmit} /><WaitingRoom message="Aguardando o outro jogador entrar." copyLabel="Copiar link" scanLabel="Escaneie o QR code." qrCodeLabel="QR code" inviteUrl="https://example.com/room/abc" onCopy={onCopy} /></>)
+    render(<><RoomForm title="Criar sala" subtitle="Faça sua jogada." nameLabel="Seu nome" namePlaceholder="Digite seu nome" name="" error="" isPending={false} backLabel="Voltar" submitLabel="Criar sala" pendingLabel="Criando sala…" onNameChange={onNameChange} onBack={onBack} onSubmit={onSubmit} /><WaitingRoom message="Aguardando o outro jogador entrar." copyLabel="Copiar link" scanLabel="Escaneie o QR code." qrCodeLabel="QR code" inviteUrl="https://example.com/room/abc" onCopy={onCopy} /></>)
 
     fireEvent.change(screen.getByLabelText('Seu nome'), { target: { value: 'Bia' } })
     fireEvent.submit(screen.getByRole('button', { name: 'Criar sala' }).closest('form')!)

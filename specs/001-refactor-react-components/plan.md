@@ -159,9 +159,9 @@ more than one extracted component; otherwise keep a type colocated with its sing
 | `HeaderControls` | Render language selector and theme toggle only | Current `Language`/`Theme`, localized labels, `onLanguageChange`, `onThemeToggle` | 1 |
 | `Intro` | Render eyebrow, title, and subtitle only | `eyebrow?`, `title`, `subtitle` | 1 |
 | `ModeChoice` | Render local/online mode selection | Display labels, `onStartLocal`, `onStartOnline` | 1 |
-| `RoomForm` | Render the shared create/join name form | `mode`, labels, name value, pending state, error, `onNameChange`, `onSubmit`, `onBack` | 2 |
+| `RoomForm` | Render the shared create/join name form | Labels, name value, pending state, error, `onNameChange`, `onSubmit`, `onBack` | 2 |
 | `Scoreboard` | Render the two score entries and editable/read-only names | Two `ScorePlayer` display models and optional local-name callback | 2 |
-| `TurnStatus` | Render token, localized status, and optional timer | `symbol`, `message`, `timerText?`, `isWinner`, `isDraw` | 2 |
+| `TurnStatus` | Render token, localized status, optional timer, and winner styling | `token`, `message`, `timer?`, `winner?` | 2 |
 | `GameBoard` | Render squares and expose square activation only | Array of `BoardSquare` display models, `onSquareActivate` | 2 |
 | `GameActions` | Render actions for local reset/new-round or online leave/rematch | Explicit action descriptors/callbacks; no mode flag matrix | 3 |
 | `WaitingRoom` | Render invitation status, copy action, and QR code | Invite URL, copied state, labels, `onCopy` | 3 |
@@ -236,3 +236,16 @@ in [research.md](./research.md).
 **Manual preservation validation (reported 2026-07-18)**: completed with distinct player sessions.
 Local gameplay and online rooms continued to work as expected, including the existing player flows.
 No regression was observed during this validation.
+
+**Manual-validation evidence by scenario (confirmed 2026-07-18)**
+
+| Scenario | Environment / sessions | Result | Evidence status |
+|---|---|---|---|
+| Local gameplay | Local development environment | Completed as expected. | Reported by the project owner. |
+| Online gameplay | Local development environment; two distinct player sessions | Completed as expected, with no observed regression. | Reported by the project owner. |
+| Light and dark themes | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| English, Brazilian Portuguese, and Spanish | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Desktop and narrow viewports | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Reduced-motion behavior | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Clipboard failure | Local development environment | Completed as expected. | Confirmed by the project owner. |
+| Presence and Realtime edge cases | Local development environment; two distinct player sessions | Completed as expected. | Confirmed by the project owner. |
